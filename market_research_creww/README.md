@@ -1,54 +1,50 @@
-# MarketResearchCrew Crew
+# Long-form Python crew
 
-Welcome to the MarketResearchCrew Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+[Open the saved memo](reports/report.md) · [Review the example](../docs/sample-review.md) · [Compare versions](../README.md#choose-a-version)
 
-## Installation
+Use this folder to inspect a complete example without configuring API keys. The saved memo evaluates a tool for turning YouTube videos into social posts. It describes a conditional go decision and proposes tests for customer conversion and costs. Its projections are generated estimates requiring independent validation.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+## What is different here?
 
-First, if you haven't already, install uv:
+The outer folder ends in **`creww`**. The package inside is [src/market_research_crew](src/market_research_crew/), with one final `w`. Both Python variants share this import name, so give them separate environments.
 
-```bash
-pip install uv
+The [crew definition](src/market_research_crew/crew.py) offers all five agents web search, page scraping and browser-based scraping. These are available tools. The saved article alone cannot establish which calls succeeded.
+
+| Task | Requested length in [tasks.yaml](src/market_research_crew/config/tasks.yaml) |
+| --- | --- |
+| Market research | 1,500–2,000 words |
+| Competitive analysis | 2,000–2,500 words |
+| Customer insights | 2,000–2,500 words |
+| Product strategy | 2,500–3,000 words |
+| Business report | 3,000–4,000 words |
+
+The last task receives all four earlier outputs. Longer responses can put pressure on the model’s context window. Only the final task has a file destination.
+
+## Run a new analysis
+
+Start at the repository root in a fresh PowerShell session. [pyproject.toml](pyproject.toml) pins CrewAI 1.3.0 and supports Python 3.10–3.13. Browser scraping may require a compatible browser and driver.
+
+```powershell
+Set-Location .\market_research_creww
+uv sync --locked --python 3.11
 ```
 
-Next, navigate to your project directory and install the dependencies:
+In a local `.env` next to `pyproject.toml`, set credentials for your model and Serper. With the default OpenAI setup, the file should contain these keys.
 
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/market_research_crew/config/agents.yaml` to define your agents
-- Modify `src/market_research_crew/config/tasks.yaml` to define your tasks
-- Modify `src/market_research_crew/crew.py` to add your own logic, tools and specific args
-- Modify `src/market_research_crew/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+```dotenv
+OPENAI_API_KEY=your_local_openai_key
+SERPER_API_KEY=your_local_serper_key
 ```
 
-This command initializes the market-research-crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+Choose a public product idea in [main.py](src/market_research_crew/main.py). Leave the `product_idea` key intact. Review [the roles](src/market_research_crew/config/agents.yaml) before sending the brief to external services. A live run may incur charges.
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+**Preserve the sample.** The output path is already tracked in Git. The following commands copy it to your temporary directory first.
 
-## Understanding Your Crew
+```powershell
+$backup = Join-Path $env:TEMP ("market-report-" + (Get-Date -Format yyyyMMdd-HHmmss) + ".md")
+Copy-Item .\reports\report.md $backup -ErrorAction Stop
+uv run --locked --env-file .env run_crew
+git --no-pager diff --stat -- reports/report.md
+```
 
-The market-research-crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
-
-## Support
-
-For support, questions, or feedback regarding the MarketResearchCrew Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
-
-Let's create wonders together with the power and simplicity of crewAI.
+Check the timestamp and read the result before committing a replacement. A pre-existing file can survive a failed run.

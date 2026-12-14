@@ -1,0 +1,31 @@
+# Local credentials and provider settings
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+secrets*.json
+secrets.toml
+.crewai/
+
+# Python environments and build output
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Local editor and OS files
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db

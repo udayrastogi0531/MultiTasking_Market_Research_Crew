@@ -1,54 +1,57 @@
-# MarketResearchCrew Crew
+# Compact Python crew
 
-Welcome to the MarketResearchCrew Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+[All three versions](../README.md) · [Task dependencies](../docs/architecture.md) · [Troubleshooting](../docs/troubleshooting.md)
 
-## Installation
+This is the easiest version to read if you are learning how CrewAI connects Python methods to YAML. It asks five agents for short answers about one product idea. The final analyst writes `reports/report.md`.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+## Run from PowerShell
 
-First, if you haven't already, install uv:
+Start in the repository root in a fresh terminal. Use [uv](https://docs.astral.sh/uv/getting-started/installation/) with Python 3.10–3.13.
 
-```bash
-pip install uv
+```powershell
+Set-Location .\market_research_crew
+uv sync --locked --python 3.11
 ```
 
-Next, navigate to your project directory and install the dependencies:
+Create a local `.env` beside [pyproject.toml](pyproject.toml). For the default OpenAI setup, replace these placeholders in your editor.
 
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
-
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/market_research_crew/config/agents.yaml` to define your agents
-- Modify `src/market_research_crew/config/tasks.yaml` to define your tasks
-- Modify `src/market_research_crew/crew.py` to add your own logic, tools and specific args
-- Modify `src/market_research_crew/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+```dotenv
+OPENAI_API_KEY=your_local_openai_key
+SERPER_API_KEY=your_local_serper_key
 ```
 
-This command initializes the market_research_crew Crew, assembling the agents and assigning them tasks as defined in your configuration.
+The Python agents leave model selection to CrewAI and your environment. If you use another provider, configure the model as well as its credentials. V2’s Groq settings only apply to V2. See [CrewAI model configuration](https://docs.crewai.com/en/concepts/llms).
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+Open [main.py](src/market_research_crew/main.py) and edit the value of `product_idea` inside `run()` if you want a different brief. Keep the key because the task prompts use `{product_idea}`. Try this example.
 
-## Understanding Your Crew
+```python
+inputs = {"product_idea": "A revision planner for engineering students preparing for campus placements in India"}
+```
 
-The market_research_crew Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+Use a non-confidential brief. The model and search requests can send parts of it to external services and may incur charges. Make a copy of any earlier report you want to keep.
 
-## Support
+```powershell
+git check-ignore .env
+uv run --locked --env-file .env run_crew
+Get-Content .\reports\report.md -Encoding utf8 -TotalCount 15
+```
 
-For support, questions, or feedback regarding the MarketResearchCrew Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+## Read the implementation
 
-Let's create wonders together with the power and simplicity of crewAI.
+| File | What to find |
+| --- | --- |
+| [main.py](src/market_research_crew/main.py) | The default YouTube product idea and the call to `kickoff(inputs=inputs)` |
+| [agents.yaml](src/market_research_crew/config/agents.yaml) | Five roles with goals and backstories |
+| [tasks.yaml](src/market_research_crew/config/tasks.yaml) | Instructions, a 150-word target for each task and the assigned agent |
+| [crew.py](src/market_research_crew/crew.py) | Tool access, task dependencies, file output and `Process.sequential` |
+| [uv.lock](uv.lock) | The locked CrewAI version, 1.15.52 |
+
+## Three details worth checking
+
+- **Search results.** The shared toolkit contains `SerperDevTool(n_results=3)`. The setting requests three results per query. An agent can still make more than one query.
+- **Tool access.** The module creates two scraper objects too. Only `web_search_tool` appears in `toolkit`, which all five agents receive. A scraper can therefore cause an import or initialization problem even though the agents cannot call it.
+- **Timing.** The crew sets `max_rpm=1` and `verbose=True`. Expect pauses. A task can require multiple model requests, so five tasks do not imply a five-minute run.
+
+## Try a small experiment
+
+The competitive prompt asks for several competitor profiles and a comparison table in just 150 words. Keep the idea fixed, narrow that prompt to two alternatives and rerun. Compare how many prices or features you can verify from linked sources. That tells you more than word count alone.
